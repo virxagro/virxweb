@@ -12,3 +12,8 @@ export function inquiryMessage(name: string, location: string, message: string) 
     message.trim(),
   ].filter(Boolean).join("\n");
 }
+
+export function validPhone(value: string) {
+  const number = value.trim().replace(/[\s().\u200e\u200f\u2010-\u2015\u2212-]/g, "");
+  return /^\+?\d{8,15}$/.test(number);
+}
