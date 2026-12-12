@@ -244,7 +244,7 @@ export default function Home() {
             <h2>Consultá el <span>precio de VIRX.</span></h2>
             <p>Contanos dónde está tu lote. Te asesoramos sobre cobertura, disponibilidad y condiciones de compra.</p>
             <a className="button outline" href={whatsapp} target="_blank" rel="noopener noreferrer">
-              <WhatsAppIcon /> Escribinos por WhatsApp
+              <WhatsAppIcon /> Ir directo al chat
             </a>
           </div>
           <LeadForm />

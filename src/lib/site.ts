@@ -1,7 +1,8 @@
+import { whatsappLink } from "./contact";
+
 export const siteUrl = "https://www.virx.com.ar";
 export const email = "virxagro@gmail.com";
-export const whatsapp = "https://wa.me/5492262591674?text=" +
-  encodeURIComponent("¡Hola! Me interesa el pluviómetro VIRX. ¿Me pasan información sobre el precio y la disponibilidad?");
+export const whatsapp = whatsappLink();
 
 export const navigation = [
   ["Producto", "/#producto"],
