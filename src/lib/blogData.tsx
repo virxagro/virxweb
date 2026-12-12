@@ -1,3 +1,4 @@
+import { productPhoto } from "./site";
 import React from 'react';
 import Link from 'next/link';
 import { CloudRain, Cpu, BarChart3, LineChart, Droplets, History, LucideIcon } from 'lucide-react';
@@ -24,7 +25,7 @@ const BlogCTA = () => (
     <div className="absolute inset-0 bg-virx-cyan/5 blur-[50px] opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
     <div className="relative z-10 max-w-lg">
       <h3 className="text-2xl font-bold text-white mb-2">Con VIRX podés conocer cuánto llovió en tu campo sin tener que estar ahí.</h3>
-      <p className="text-white/60">Accedé a los datos de lluvia en tiempo real, desde tu celular, estés donde estés.</p>
+      <p className="text-white/60">Consultá desde tu celular los últimos reportes recibidos.</p>
     </div>
     <div className="relative z-10 shrink-0">
       <Link href="/#producto" className="inline-block px-8 py-4 bg-virx-cyan text-[#0A0A0A] font-bold uppercase tracking-widest text-sm rounded-full hover:bg-white transition-colors">
@@ -45,7 +46,7 @@ export const blogPosts: BlogPost[] = [
     publishedAt: '2026-09-11',
     author: 'Equipo VIRX',
     keywords: ['cómo medir la lluvia', 'milímetros de lluvia', 'medir lluvia', 'medición de lluvia', 'cuántos milímetros llovieron'],
-    imageUrl: '/hero-bg-v2.jpg',
+    imageUrl: '/lluvia.webp',
     imageAlt: 'Campo bajo la lluvia donde se necesita medir milímetros',
     icon: CloudRain,
     content: (
@@ -101,8 +102,8 @@ export const blogPosts: BlogPost[] = [
     publishedAt: '2026-09-10',
     author: 'Equipo VIRX',
     keywords: ['qué es un pluviómetro', 'cómo funciona un pluviómetro', 'pluviómetro', 'medir lluvia', 'instrumento para medir lluvia'],
-    imageUrl: '/hero-product-new.png',
-    imageAlt: 'Pluviómetro inteligente instalado en el campo',
+    imageUrl: productPhoto.src,
+    imageAlt: productPhoto.alt,
     icon: Cpu,
     content: (
       <>
@@ -147,7 +148,7 @@ export const blogPosts: BlogPost[] = [
     author: 'Equipo VIRX',
     keywords: ['1 mm de lluvia', 'cuánto es 1 mm de lluvia', 'milímetros de lluvia', 'precipitación', 'lluvia en el campo'],
     imageUrl: '/scroll-campo.jpg',
-    imageAlt: 'Gotas de lluvia sobre un campo agrícola',
+    imageAlt: 'Tractor en un lote cultivado',
     icon: Droplets,
     content: (
       <>
@@ -210,8 +211,8 @@ export const blogPosts: BlogPost[] = [
     publishedAt: '2026-09-08',
     author: 'Equipo VIRX',
     keywords: ['pluviómetro manual', 'pluviómetro inteligente', 'diferencia pluviómetros'],
-    imageUrl: '/producto-completo.png',
-    imageAlt: 'Comparación visual de pluviómetros',
+    imageUrl: productPhoto.src,
+    imageAlt: productPhoto.alt,
     icon: BarChart3,
     content: (
       <>
@@ -317,8 +318,8 @@ export const blogPosts: BlogPost[] = [
     publishedAt: '2026-09-06',
     author: 'Equipo VIRX',
     keywords: ['historial de lluvias', 'registrar lluvias', 'precipitaciones históricas'],
-    imageUrl: '/app-mockup.jpg',
-    imageAlt: 'Usuario consultando el historial en su celular',
+    imageUrl: '/app-grafico.webp',
+    imageAlt: 'Historial semanal de la app VIRX con datos ilustrativos',
     icon: History,
     content: (
       <>

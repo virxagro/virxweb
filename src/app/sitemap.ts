@@ -1,12 +1,11 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from "next";
+import { blogPosts } from "@/lib/blogData";
+import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    {
-      url: 'https://virx.com.ar',
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1,
-    },
+    { url: siteUrl + "/", lastModified: "2026-12-12", changeFrequency: "weekly", priority: 1 },
+    { url: siteUrl + "/blog" },
+    ...blogPosts.map(({ slug }) => ({ url: `${siteUrl}/blog/${slug}` })),
   ];
 }

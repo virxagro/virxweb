@@ -1,46 +1,28 @@
 import type { Metadata } from "next";
-import { Montserrat } from "next/font/google";
-import "./globals.css";
+import localFont from "next/font/local";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import WhatsAppButton from "@/components/WhatsAppButton";
+import { siteUrl } from "@/lib/site";
+import "./globals.css";
 
-const montserrat = Montserrat({
+const montserrat = localFont({
   variable: "--font-montserrat",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  src: "../../node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2",
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {
-  title: "VIRX | Pluviómetro Inteligente para el Agro",
-  description: "Monitorea las precipitaciones de tu establecimiento agrícola sin moverte de tu casa con VIRX, el pluviómetro inteligente desarrollado con telemetría de alta precisión.",
-  keywords: ["pluviómetro inteligente", "pluviómetro digital", "medición de lluvia en tiempo real", "agrotech argentina", "pluviómetro automático campo"],
-  icons: {
-    icon: "/icon.png",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  metadataBase: new URL(siteUrl),
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" className={`${montserrat.variable}`}>
-      <head>
-        {/* GA4 Snippet Placeholder */}
-      </head>
-      <body className="antialiased min-h-screen flex flex-col bg-virx-white text-virx-mate selection:bg-virx-cyan selection:text-white">
+    <html lang="es-AR" className={montserrat.variable}>
+      <body className="antialiased">
+        <a className="skip-link" href="#contenido">Saltar al contenido</a>
         <Header />
-        <main className="flex-grow">
-          {children}
-        </main>
+        <main id="contenido">{children}</main>
         <Footer />
-        <WhatsAppButton />
       </body>
     </html>
   );

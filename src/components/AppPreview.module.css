@@ -1,0 +1,55 @@
+.preview {
+  container-type: inline-size;
+  display: grid;
+  gap: 18px;
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.stack { display: grid; }
+.stack > * { grid-area: 1/1; min-width: 0; }
+.stack > [aria-hidden="true"] { visibility: hidden; }
+.preview svg { width: 1.2em; height: 1.2em; flex: none; }
+.stats, .levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.stats > div, .chart, .equipment {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  background: linear-gradient(120deg, #0c2132, #07121f);
+  border: 1px solid #84bded30;
+  border-radius: 16px;
+  padding: clamp(10px, 3.6cqw, 20px);
+  color: #c8d7e3;
+  font-size: clamp(13px, 3cqw, 15px);
+  font-weight: 550;
+}
+.stats span, .equipment > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.stats strong, .levels strong { font-size: clamp(23px, 6.3cqw, 32px); letter-spacing: -.035em; line-height: 1.25; }
+.stats strong small { font-weight: 550; font-size: .52em; color: inherit; }
+.chart, .equipment { height: 100%; min-height: 214px; gap: 12px; }
+.chart { grid-template-rows: auto 1fr; }
+.chart strong { color: var(--cyan); font-size: 17px; }
+.bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: repeating-linear-gradient(#90a7c824 0 1px, transparent 1px 25%) 0 0 / 100% calc(100% - 26px) no-repeat;
+}
+.bars button { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 7px; }
+.bars button span { width: 54%; min-height: 3px; border-radius: 5px 5px 0 0; background: #327da1; }
+.bars button:is(:hover, [aria-pressed=true]) { color: var(--cyan); }
+.bars button:is(:hover, [aria-pressed=true]) span { background: var(--cyan); }
+.equipment span { display: flex; align-items: center; gap: 7px; }
+.equipment > div:first-child strong { font-size: 18px; color: white; }
+.equipment > div:first-child span { color: #35e1b4; }
+.levels { border-top: 1px solid var(--rule); padding-top: 12px; gap: 7%; }
+.levels strong { display: block; color: white; margin-top: 6px; }
+.levels meter { width: 100%; }
+.levels meter::-webkit-meter-bar { background: #29485a; border: 0; }
+.levels meter::-webkit-meter-optimum-value { background: #35e1b4; }
+@container (max-width: 365px) {
+  .stats { gap: 8px; }
+  .stats span { font-size: 12px; }
+  .bars { font-size: 12px; }
+}
+@container (max-width: 315px) {
+  .stats span svg { display: none; }
+}

@@ -1,38 +1,28 @@
 import { Metadata } from 'next';
+import Image from 'next/image';
+import { productPhoto, siteUrl } from '@/lib/site';
+import { pageMetadata } from '@/lib/metadata';
+import StructuredData from '@/components/StructuredData';
 import { notFound } from 'next/navigation';
 import { blogPosts } from '@/lib/blogData';
 import Link from 'next/link';
 
-type Props = {
-  params: Promise<{ slug: string }> | { slug: string };
-};
-
-// Helper function to handle both Promise and synchronous params (Next.js 14/15 compat)
-async function getSlug(params: Props['params']) {
-  return typeof params === 'object' && 'then' in params ? (await params).slug : (params as { slug: string }).slug;
-}
+type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const slug = await getSlug(params);
+  const { slug } = await params;
   const post = blogPosts.find((p) => p.slug === slug);
   
-  if (!post) {
-    return { title: 'Post no encontrado' };
-  }
+  if (!post) notFound();
 
-  return {
+  return pageMetadata({
+    path: "/blog/" + slug,
     title: post.metaTitle,
     description: post.metaDescription,
     keywords: post.keywords,
-    openGraph: {
-      title: post.metaTitle,
-      description: post.metaDescription,
-      type: 'article',
-      publishedTime: post.publishedAt,
-      authors: [post.author],
-      images: post.imageUrl ? [post.imageUrl] : [],
-    },
-  };
+    article: { publishedTime: post.publishedAt, author: post.author },
+    image: post.imageUrl ? { url: post.imageUrl, alt: post.imageAlt || post.title } : undefined,
+  });
 }
 
 export function generateStaticParams() {
@@ -42,7 +32,7 @@ export function generateStaticParams() {
 }
 
 export default async function BlogPost({ params }: Props) {
-  const slug = await getSlug(params);
+  const { slug } = await params;
   const post = blogPosts.find((p) => p.slug === slug);
 
   if (!post) {
@@ -50,8 +40,18 @@ export default async function BlogPost({ params }: Props) {
   }
 
   return (
-    <article className="bg-[#0A0A0A] min-h-screen pt-32 pb-24 text-white">
-      {/* Header del Artículo */}
+    <article className="bg-[#080f19] min-h-screen pt-12 md:pt-16 pb-24 text-white">
+      <StructuredData data={{
+        "@type": "BlogPosting",
+        headline: post.h1,
+        description: post.metaDescription,
+        datePublished: post.publishedAt,
+        mainEntityOfPage: siteUrl + "/blog/" + slug,
+        inLanguage: "es-AR",
+        author: { "@type": "Organization", name: post.author, url: siteUrl + "/#nosotros" },
+        publisher: { "@type": "Organization", name: "VIRX", url: siteUrl },
+        image: post.imageUrl && siteUrl + post.imageUrl,
+      }} />
       <header className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-16 text-center">
         <Link href="/blog" className="text-virx-cyan font-bold uppercase tracking-widest text-xs mb-8 inline-block hover:text-white transition-colors">
           ← Volver al Blog
@@ -77,12 +77,12 @@ export default async function BlogPost({ params }: Props) {
       {/* Imagen Principal */}
       {post.imageUrl && (
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-          <div className="w-full h-[400px] md:h-[600px] rounded-3xl overflow-hidden relative border border-white/10">
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] to-transparent z-10 opacity-30"></div>
-            <img 
+          <div className={`relative mx-auto w-full overflow-hidden rounded-3xl border border-white/10 ${post.imageUrl === productPhoto.src ? "aspect-[1122/1402] max-w-[520px]" : "h-[clamp(250px,58vw,580px)]"}`}>
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] to-transparent opacity-30"></div>
+            <Image fill sizes="(max-width: 1024px) 100vw, 1024px"
               src={post.imageUrl} 
               alt={post.imageAlt || post.title} 
-              className="w-full h-full object-cover"
+              className={post.imageUrl.endsWith(".webp") ? "object-contain" : "object-cover"}
             />
           </div>
         </div>
