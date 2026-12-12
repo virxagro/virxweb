@@ -1,16 +1,29 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, CircleCheck } from "lucide-react";
 import { email, whatsapp } from "@/lib/site";
 import { roles, subject, validPhone } from "@/lib/contact";
 
 export default function LeadForm() {
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "invalid" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "submitting" | "waiting" | "success" | "error">("idle");
+  const contact = useRef<HTMLFormElement>(null);
+  const sending = status === "submitting" || status === "waiting";
+
+  function openWhatsApp() {
+    if (!contact.current) return;
+    const lines = ["Hola, quiero consultar por VIRX."];
+    for (const [name, value] of new FormData(contact.current)) {
+      if (!name.startsWith("_") && value) lines.push(name.replace("_", " ") + ": " + value);
+    }
+    const url = new URL(whatsapp);
+    url.searchParams.set("text", lines.join("\n"));
+    window.open(url.href, "_blank", "noopener,noreferrer");
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (status === "submitting") return;
+    if (sending) return;
     const form = event.currentTarget;
     const phone = form.elements.namedItem("WhatsApp") as HTMLInputElement;
     if (!validPhone(phone.value)) {
@@ -18,19 +31,26 @@ export default function LeadForm() {
       phone.reportValidity();
       return;
     }
-    const fields = Object.fromEntries(new FormData(form));
+    const fields = new FormData(form);
+    const controller = new AbortController();
+    const waiting = window.setTimeout(() => setStatus("waiting"), 10000);
+    const timeout = window.setTimeout(() => controller.abort(), 90000);
     setStatus("submitting");
     try {
-      const response = await fetch("/api/contacto", {
+      const response = await fetch("https://formsubmit.co/ajax/" + email, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(fields),
+        headers: { Accept: "application/json" },
+        body: fields,
+        signal: controller.signal,
       });
       const result = await response.json();
-      if (response.status === 400) setStatus("invalid");
-      else setStatus(response.ok && result.success === true ? "success" : "error");
+      const confirmed = response.ok && (result.success === true || result.success === "true");
+      setStatus(confirmed ? "success" : "error");
     } catch {
       setStatus("error");
+    } finally {
+      clearTimeout(waiting);
+      clearTimeout(timeout);
     }
   }
 
@@ -44,9 +64,8 @@ export default function LeadForm() {
     );
   }
 
-  const sending = status === "submitting";
   return (
-    <form onSubmit={handleSubmit} action={"https://formsubmit.co/" + email} method="post" className="inquiry">
+    <form ref={contact} onSubmit={handleSubmit} action={"https://formsubmit.co/" + email} method="post" className="inquiry">
       <input type="hidden" name="_captcha" value="false" />
       <input type="hidden" name="_subject" value={subject} />
       <input hidden name="_honey" autoComplete="off" />
@@ -87,12 +106,15 @@ export default function LeadForm() {
           <textarea name="Mensaje" rows={3} maxLength={2000} placeholder="¿Qué te gustaría saber?" />
         </label>
       </fieldset>
-      {status === "invalid" && <p role="alert">Revisá el correo y el número de WhatsApp antes de volver a enviar.</p>}
+      {status === "waiting" && <p role="status">El envío está tardando un poco. Esperá la confirmación sin cerrar esta página.</p>}
       {status === "error" && (
-        <p role="alert">No pudimos confirmar el envío. Tus datos siguen en el formulario. Podés reintentar o escribirnos por <a href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a> o a <a href={"mailto:" + email}>{email}</a>.</p>
+        <>
+          <p role="alert">No pudimos confirmar el envío. Podés reintentar, continuar con tus datos en WhatsApp o escribir a <a href={"mailto:" + email}>{email}</a>.</p>
+          <button type="button" className="button outline" onClick={openWhatsApp}>Continuar en WhatsApp</button>
+        </>
       )}
       <button className="button primary" disabled={sending} type="submit">
-        {sending ? "Enviando…" : "Quiero conocer VIRX"} <ArrowUpRight size={19} />
+        {sending ? "Enviando…" : status === "error" ? "Reintentar envío" : "Quiero conocer VIRX"} <ArrowUpRight size={19} />
       </button>
     </form>
   );
