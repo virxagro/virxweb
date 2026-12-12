@@ -2,24 +2,33 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowUpRight, CircleCheck } from "lucide-react";
-import { email } from "@/lib/site";
+import { email, whatsapp } from "@/lib/site";
+import { roles, subject, validPhone } from "@/lib/contact";
 
 export default function LeadForm() {
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "invalid" | "error">("idle");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const body = new FormData(event.currentTarget);
+    if (status === "submitting") return;
+    const form = event.currentTarget;
+    const phone = form.elements.namedItem("WhatsApp") as HTMLInputElement;
+    if (!validPhone(phone.value)) {
+      phone.setCustomValidity("Ingresá entre 8 y 15 dígitos, con el código de área.");
+      phone.reportValidity();
+      return;
+    }
+    const fields = Object.fromEntries(new FormData(form));
     setStatus("submitting");
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${email}`, {
+      const response = await fetch("/api/contacto", {
         method: "POST",
-        headers: { Accept: "application/json" },
-        body,
-        signal: AbortSignal.timeout(20000),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(fields),
       });
       const result = await response.json();
-      setStatus(response.ok && String(result.success) === "true" ? "success" : "error");
+      if (response.status === 400) setStatus("invalid");
+      else setStatus(response.ok && result.success === true ? "success" : "error");
     } catch {
       setStatus("error");
     }
@@ -29,36 +38,61 @@ export default function LeadForm() {
     return (
       <div className="inquiry" role="status">
         <CircleCheck size={36} />
-        <h3>¡Gracias por tu consulta!</h3>
-        <p>Te vamos a contactar por WhatsApp.</p>
+        <h3>¡Consulta recibida!</h3>
+        <p>Nos vamos a comunicar con vos para brindarte más información sobre VIRX.</p>
       </div>
     );
   }
 
+  const sending = status === "submitting";
   return (
-    <form onSubmit={handleSubmit} action={`https://formsubmit.co/${email}`} method="post" className="inquiry">
+    <form onSubmit={handleSubmit} action={"https://formsubmit.co/" + email} method="post" className="inquiry">
       <input type="hidden" name="_captcha" value="false" />
-      <input type="hidden" name="_subject" value="Consulta desde la web de VIRX" />
+      <input type="hidden" name="_subject" value={subject} />
       <input hidden name="_honey" autoComplete="off" />
-      <div className="form-row">
-        <label>Nombre
-          <input name="Nombre" required autoComplete="name" pattern=".*\S.*" placeholder="Tu nombre" />
+      <fieldset disabled={sending} aria-label="Datos de la consulta">
+        <div className="form-row">
+          <label>Nombre completo
+            <input name="Nombre" required maxLength={120} autoComplete="name" pattern=".*\S.*" placeholder="Juan Pérez" />
+          </label>
+          <label>WhatsApp
+            <input name="WhatsApp" type="tel" required autoComplete="tel" maxLength={40}
+              onInput={event => event.currentTarget.setCustomValidity("")} placeholder="+54 9 2262 123456" />
+          </label>
+        </div>
+        <label>Correo electrónico
+          <input name="email" type="email" required maxLength={254} autoComplete="email"
+            pattern=".+@.+\..+" title="Ingresá tu correo completo" placeholder="juan@ejemplo.com" />
         </label>
-        <label>WhatsApp
-          <input name="WhatsApp" type="tel" required autoComplete="tel" pattern="(?=(?:\D*\d){8,15}\D*$)[0-9+\(\) \-]+" title="Ingresá entre 8 y 15 dígitos con código de área" placeholder="+54 9 …" />
+        <div className="form-row">
+          <label>Localidad
+            <input name="Localidad" required maxLength={120} autoComplete="address-level2" pattern=".*\S.*" placeholder="Tandil" />
+          </label>
+          <label>Provincia
+            <input name="Provincia" required maxLength={120} autoComplete="address-level1" pattern=".*\S.*" placeholder="Buenos Aires" />
+          </label>
+        </div>
+        <div className="form-row">
+          <label>¿Tenés campo?
+            <select name="Tiene_Campo" defaultValue="">
+              <option value="">Elegí</option>
+              {roles.map(role => <option key={role}>{role}</option>)}
+            </select>
+          </label>
+          <label>Hectáreas (opcional)
+            <input name="Hectareas" inputMode="decimal" maxLength={40} placeholder="Ej. 500" />
+          </label>
+        </div>
+        <label>Mensaje (opcional)
+          <textarea name="Mensaje" rows={3} maxLength={2000} placeholder="¿Qué te gustaría saber?" />
         </label>
-      </div>
-      <label>Localidad y provincia
-        <input name="Zona" required pattern=".*\S.*" placeholder="Ej. Tandil, Buenos Aires" />
-      </label>
-      <label>Mensaje (opcional)
-        <textarea name="Mensaje" rows={3} placeholder="¿Qué te gustaría saber?" />
-      </label>
+      </fieldset>
+      {status === "invalid" && <p role="alert">Revisá el correo y el número de WhatsApp antes de volver a enviar.</p>}
       {status === "error" && (
-        <p role="alert">No pudimos confirmar el envío. Volvé a intentar o escribinos a <a href={`mailto:${email}`}>{email}</a>.</p>
+        <p role="alert">No pudimos confirmar el envío. Tus datos siguen en el formulario. Podés reintentar o escribirnos por <a href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a> o a <a href={"mailto:" + email}>{email}</a>.</p>
       )}
-      <button className="button primary" disabled={status === "submitting"} type="submit">
-        {status === "submitting" ? "Enviando…" : "Enviar consulta"} <ArrowUpRight size={19} />
+      <button className="button primary" disabled={sending} type="submit">
+        {sending ? "Enviando…" : "Quiero conocer VIRX"} <ArrowUpRight size={19} />
       </button>
     </form>
   );
