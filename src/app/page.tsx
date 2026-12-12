@@ -3,12 +3,11 @@ import { pageMetadata } from "@/lib/metadata";
 import StructuredData from "@/components/StructuredData";
 import Image from "next/image";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, ChartColumn, Check, Clock, CloudRain, Fuel, Plus, RadioTower, Sun,
+  ArrowDown, ArrowRight, ArrowUpRight, ChartColumn, Check, Clock, CloudRain, Fuel, Mail, Plus, RadioTower, Sun,
 } from "lucide-react";
 import PhonePreview from "@/components/PhonePreview";
 import AppPreview from "@/components/AppPreview";
 import FuelSavings from "@/components/FuelSavings";
-import LeadForm from "@/components/LeadForm";
 import WhatsAppIcon from "@/components/WhatsAppButton";
 import { email, panorama, productPhoto, siteUrl, whatsapp } from "@/lib/site";
 
@@ -237,17 +236,19 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="contacto" className="contact">
-        <div className="wrap block-space split">
-          <div>
-            <p className="eyebrow">Contacto</p>
-            <h2>Consultá el <span>precio de VIRX.</span></h2>
-            <p>Contanos dónde está tu lote. Te asesoramos sobre cobertura, disponibilidad y condiciones de compra.</p>
-            <a className="button outline" href={whatsapp} target="_blank" rel="noopener noreferrer">
-              <WhatsAppIcon /> Ir directo al chat
+      <section id="contacto" className="contact" aria-labelledby="contact-title">
+        <div className="wrap block-space">
+          <p className="eyebrow">Contacto</p>
+          <h2 id="contact-title">Consultá el <span>precio de VIRX.</span></h2>
+          <p>Contanos en qué localidad y provincia está tu lote. Te asesoramos sobre cobertura, precio y disponibilidad.</p>
+          <div className="contact-actions">
+            <a className="button primary" href={whatsapp} target="_blank" rel="noopener noreferrer">
+              <WhatsAppIcon /> Escribinos por WhatsApp
+            </a>
+            <a className="button outline" href={`mailto:${email}`}>
+              <Mail size={20} aria-hidden="true" /> {email}
             </a>
           </div>
-          <LeadForm />
         </div>
       </section>
     </div>
