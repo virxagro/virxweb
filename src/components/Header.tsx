@@ -53,7 +53,8 @@ export default function Header() {
         <Link href="/#producto" aria-label="VIRX, inicio" onClick={close}>
           <Image src="/virx.png" alt="VIRX" width={110} height={38} loading="eager" className="brand" />
         </Link>
-        <a className="button primary header-cta" href={whatsapp} target="_blank" rel="noopener noreferrer" onClick={close}>
+        <a className="button primary header-cta" href={whatsapp} target="_blank" rel="noopener noreferrer"
+          data-contact-channel="whatsapp" data-contact-placement="header" onClick={close}>
           <WhatsAppIcon /> WhatsApp
         </a>
         <button className="nav-toggle" ref={toggle} type="button" aria-expanded={open}

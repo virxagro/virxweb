@@ -53,7 +53,12 @@ export default function FuelSavings() {
                 maxLength={10}
                 value={values[id]}
                 aria-invalid={invalid.some(field => field.id === id)}
-                onChange={event => setValues({ ...values, [id]: event.target.value })}
+                onChange={event => {
+                  setValues({ ...values, [id]: event.target.value });
+                  if (event.target.value !== values[id] && Number.isFinite(readValue(event.target.value))) {
+                    document.dispatchEvent(new Event("virx:calculator-use"));
+                  }
+                }}
               />
               {unit}
             </span>

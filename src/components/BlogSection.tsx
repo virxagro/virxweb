@@ -1,15 +1,15 @@
-"use client";
-
 import BlogCard from "./BlogCard";
 import { blogPosts } from "@/lib/blogData";
+import { CloudRain } from "lucide-react";
+import { getPosts } from "@/lib/editorial";
 
 interface BlogSectionProps {
   limit?: number;
 }
 
-export default function BlogSection({ limit }: BlogSectionProps) {
-  // Tomamos solo los primeros artículos según el límite (ej. 3 para la home), o todos si no hay límite
-  const displayedPosts = limit ? blogPosts.slice(0, limit) : blogPosts;
+export default async function BlogSection({ limit }: BlogSectionProps) {
+  const posts = await getPosts();
+  const displayedPosts = limit ? posts.slice(0, limit) : posts;
 
   return (
     <section className="w-full">
@@ -18,14 +18,15 @@ export default function BlogSection({ limit }: BlogSectionProps) {
           <BlogCard
             key={post.slug}
             title={post.title}
-            date={new Date(post.publishedAt + 'T00:00:00').toLocaleDateString('es-AR', {
+            date={new Date(post.publishedAt.length === 10 ? post.publishedAt + "T12:00:00Z" : post.publishedAt).toLocaleDateString('es-AR', {
               month: 'long',
               day: 'numeric',
-              year: 'numeric'
+              year: 'numeric',
+              timeZone: 'America/Argentina/Buenos_Aires',
             })}
             category={post.category}
             slug={post.slug}
-            Icon={post.icon}
+            Icon={blogPosts.find(item => item.slug === post.slug)?.icon ?? CloudRain}
           />
         ))}
       </div>

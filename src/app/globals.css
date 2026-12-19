@@ -195,6 +195,34 @@ button, summary { cursor: pointer; }
 .site-footer { font-size: 14px; color: var(--muted); padding: 64px 0 28px; }
 .footer-links { grid-template-columns: 1.4fr 1fr 1fr; gap: 10%; align-items: start; padding-bottom: 52px; border-bottom: 1px solid var(--rule); margin-bottom: 24px; }
 .footer-links p { margin-top: 20px; max-width: 395px; }
+.cookie-settings {
+  display: inline-block;
+  margin: 12px 0 0 24px;
+  color: var(--cyan);
+  text-decoration: underline;
+}
+.cookie-preferences {
+  position: fixed;
+  z-index: 60;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(530px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: clamp(16px, 4vw, 24px);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: var(--surface);
+  color: #f8fbfe;
+  box-shadow: 0 12px 40px #0008;
+}
+.cookie-preferences h2 { font-size: 18px; font-weight: 700; }
+.cookie-preferences p { margin-block: 8px 16px; }
+.cookie-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.cookie-options .button { min-height: 44px; padding-inline: 12px; font-size: 13px; }
+@media (max-width: 540px) {
+  .cookie-settings { display: block; margin-left: 0; }
+}
 .footer-links :is(nav, div) { display: grid; justify-items: start; gap: 12px; }
 
 @media (min-width: 1680px) {

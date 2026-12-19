@@ -1,8 +1,5 @@
-"use client";
-
-import { motion } from "framer-motion";
 import Link from "next/link";
-import { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 interface BlogCardProps {
   title: string;
@@ -14,15 +11,8 @@ interface BlogCardProps {
 
 export default function BlogCard({ title, date, category, slug, Icon }: BlogCardProps) {
   return (
-    <Link href={`/blog/${slug}`} className="block h-full outline-none">
-      <motion.div
-        whileHover="hover"
-        variants={{
-          hover: { y: -8 }
-        }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
-        className="group h-full flex flex-col bg-gray-900 border border-gray-800 rounded-3xl overflow-hidden hover:border-cyan-500/50 transition-colors duration-300 shadow-lg"
-      >
+    <Link href={`/blog/${slug}`} className="block h-full rounded-3xl">
+      <div className="group h-full flex flex-col bg-gray-900 border border-gray-800 rounded-3xl overflow-hidden hover:border-cyan-500/50 motion-safe:transition motion-safe:hover:-translate-y-2 duration-300 shadow-lg">
         {/* Cabecera Programática */}
         <div className="h-56 w-full relative bg-gradient-to-br from-gray-800 to-gray-950 flex items-center justify-center overflow-hidden">
           {/* Elementos decorativos (luces LED desenfocadas) */}
@@ -30,15 +20,9 @@ export default function BlogCard({ title, date, category, slug, Icon }: BlogCard
           <div className="absolute bottom-[-20%] right-[-10%] w-32 h-32 bg-blue-500/10 blur-3xl rounded-full"></div>
           
           {/* Ícono central con animación en hover */}
-          <motion.div
-            variants={{
-              hover: { scale: 1.15, filter: "drop-shadow(0 0 15px rgba(6,182,212,0.8))" }
-            }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className="relative z-10 text-cyan-400"
-          >
+          <div className="relative z-10 text-cyan-400 motion-safe:transition-transform motion-safe:group-hover:scale-110">
             <Icon size={72} strokeWidth={1.2} />
-          </motion.div>
+          </div>
         </div>
 
         {/* Contenido */}
@@ -63,7 +47,7 @@ export default function BlogCard({ title, date, category, slug, Icon }: BlogCard
             </span>
           </div>
         </div>
-      </motion.div>
+      </div>
     </Link>
   );
 }

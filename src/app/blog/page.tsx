@@ -1,12 +1,18 @@
 import { pageMetadata } from '@/lib/metadata';
 import BlogSection from '@/components/BlogSection';
+import { getSeo } from "@/lib/editorial";
 
-export const metadata = pageMetadata({
+export const revalidate = 60;
+
+export async function generateMetadata() {
+  const seo = await getSeo("blog");
+  return pageMetadata({
   path: "/blog",
-  title: "Blog VIRX | Cómo medir y registrar la lluvia en el campo",
-  description: "Guías para elegir un pluviómetro, interpretar los milímetros de lluvia y llevar un historial de precipitaciones en tu campo.",
+  title: seo?.title || "Blog VIRX | Cómo medir y registrar la lluvia en el campo",
+  description: seo?.description || "Guías para elegir un pluviómetro, interpretar los milímetros de lluvia y llevar un historial de precipitaciones en tu campo.",
   keywords: ["medición de lluvia", "pluviómetros", "precipitaciones", "campo argentino"],
-});
+  });
+}
 
 export default function BlogIndex() {
   return (

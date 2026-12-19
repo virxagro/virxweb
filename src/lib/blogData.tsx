@@ -28,7 +28,7 @@ const BlogCTA = () => (
       <p className="text-white/60">Consultá desde tu celular los últimos reportes recibidos.</p>
     </div>
     <div className="relative z-10 shrink-0">
-      <Link href="/#producto" className="inline-block px-8 py-4 bg-virx-cyan text-[#0A0A0A] font-bold uppercase tracking-widest text-sm rounded-full hover:bg-white transition-colors">
+      <Link href="/#producto" data-contact-channel="product" data-contact-placement="article_cta" className="inline-block px-8 py-4 bg-virx-cyan text-[#0A0A0A] font-bold uppercase tracking-widest text-sm rounded-full hover:bg-white transition-colors">
         Conocé VIRX
       </Link>
     </div>

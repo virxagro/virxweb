@@ -10,16 +10,23 @@ import AppPreview from "@/components/AppPreview";
 import FuelSavings from "@/components/FuelSavings";
 import WhatsAppIcon from "@/components/WhatsAppButton";
 import { email, panorama, productPhoto, siteUrl, whatsapp } from "@/lib/site";
+import { getPosts, getSeo } from "@/lib/editorial";
 
 const title = "VIRX | Pluviómetro inteligente para el campo argentino";
 const description = "Medí la lluvia en tu lote con el pluviómetro solar VIRX. Consultá los milímetros, el historial y el estado del equipo desde tu celular.";
 
-export const metadata = pageMetadata({
-  path: "/",
-  title,
-  description,
-  keywords: ["pluviómetro inteligente", "pluviómetro digital", "pluviómetro automático para el campo", "medición de lluvia", "agrotech Argentina"],
-});
+export const revalidate = 60;
+
+export async function generateMetadata() {
+  const seo = await getSeo("home");
+  return pageMetadata({
+    path: "/",
+    title: seo?.title || title,
+    description: seo?.description || description,
+    image: { ...panorama, alt: seo?.heroAlt || panorama.alt },
+    keywords: ["pluviómetro inteligente", "pluviómetro digital", "pluviómetro automático para el campo", "medición de lluvia", "agrotech Argentina"],
+  });
+}
 
 const organization = {
   "@type": "Organization",
@@ -40,6 +47,16 @@ const siteData = {
       url: siteUrl + "/",
       inLanguage: "es-AR",
       publisher: { "@id": organization["@id"] },
+    },
+    {
+      "@type": "Product",
+      "@id": siteUrl + "/#pluviometro-virx",
+      name: "Pluviómetro inteligente VIRX",
+      description,
+      image: siteUrl + productPhoto.src,
+      brand: { "@type": "Brand", name: "VIRX" },
+      manufacturer: { "@id": organization["@id"] },
+      url: siteUrl + "/#producto",
     },
     {
       "@type": "WebPage",
@@ -79,16 +96,21 @@ const questions = [
   ["¿Puedo distribuir VIRX en mi zona?", "Sí, recibimos consultas de distribuidores, cooperativas y empresas. Contanos desde dónde nos escribís y qué zona atendés."],
 ] as const;
 
-export default function Home() {
+export default async function Home() {
+  const [seo, posts] = await Promise.all([getSeo("home"), getPosts()]);
+  const experiences = posts.filter(post => post.fieldExperience).slice(0, 3);
+  const graph = siteData["@graph"].map(item => item["@type"] === "WebPage"
+    ? { ...item, name: seo?.title || title, description: seo?.description || description }
+    : item);
   return (
     <div className="landing">
-      <StructuredData data={siteData} />
+      <StructuredData data={{ "@graph": graph }} />
       <section className="hero" id="producto" aria-labelledby="headline">
         <picture className="hero-photo">
           <source media="(min-width: 761px)" srcSet={panorama.url} width={panorama.width} height={panorama.height} />
           <Image
             src={productPhoto.src}
-            alt={productPhoto.alt}
+            alt={seo?.heroAlt || productPhoto.alt}
             width={productPhoto.width}
             height={productPhoto.height}
             fetchPriority="high"
@@ -100,9 +122,9 @@ export default function Home() {
           <div className="hero-copy">
             <p className="eyebrow">Pluviómetro inteligente VIRX</p>
             <h1 id="headline">La lluvia de<br /> tu campo,<br /> <span>en tu celular.</span></h1>
-            <p className="intro">VIRX mide la lluvia en tu lote. Consultá cuántos milímetros cayeron sin viajar al campo.</p>
+            <p className="intro">El pluviómetro inteligente para el campo argentino. Consultá la lluvia de tu lote desde el celular con un equipo solar y conexión celular, sin Wi-Fi.</p>
             <div className="hero-actions">
-              <a className="button primary" href="#contacto">Consultar precio <ArrowRight size={19} /></a>
+              <a className="button primary" href="#contacto" data-contact-channel="section" data-contact-placement="hero">Consultar precio <ArrowRight size={19} /></a>
               <a className="button outline" href="#como-funciona">Cómo funciona <ArrowDown size={18} /></a>
             </div>
           </div>
@@ -121,7 +143,7 @@ export default function Home() {
 
       <section id="como-funciona" className="wrap block-space split">
         <div className="device">
-          <Image src={productPhoto.src} fill sizes="(max-width: 760px) 100vw, 55vw" alt="Detalle del nivel y el panel solar del VIRX" />
+          <Image src={productPhoto.src} fill sizes="(max-width: 760px) 100vw, 55vw" alt={seo?.productAlt || "Detalle del nivel y el panel solar del VIRX"} />
         </div>
         <div>
           <p className="eyebrow">Cómo funciona</p>
@@ -186,7 +208,7 @@ export default function Home() {
           <p className="eyebrow">Equipo y servicio</p>
           <h2>VIRX con <span>un año de servicio.</span></h2>
           <p>¿Sos productor o trabajás en una empresa agrícola o cooperativa? Contanos cuántos puntos querés medir y te cotizamos los equipos para tu zona.</p>
-          <a href="#contacto" className="button primary">Pedir cotización <ArrowUpRight size={19} /></a>
+          <a href="#contacto" className="button primary" data-contact-channel="section" data-contact-placement="offer">Pedir cotización <ArrowUpRight size={19} /></a>
         </div>
         <div>
           <ul>
@@ -201,7 +223,7 @@ export default function Home() {
       <section id="nosotros" className="story" aria-labelledby="story-title">
         <div className="wrap block-space split">
           <div className="story-photo">
-            <Image src="/virx-marca.webp" alt="Logo de VIRX en relieve con gotas de lluvia" fill sizes="(max-width: 760px) 92vw, (min-width: 1490px) 589px, 44vw" />
+            <Image src="/virx-marca.webp" alt={seo?.storyAlt || "Logo de VIRX en relieve con gotas de lluvia"} fill sizes="(max-width: 760px) 92vw, (min-width: 1490px) 589px, 44vw" />
           </div>
           <div className="story-copy">
             <div>
@@ -209,6 +231,7 @@ export default function Home() {
               <h2 id="story-title">Tecnología creada para <span>una necesidad real.</span></h2>
               <p>¿Cuánto habrá llovido en el campo? Esa pregunta, que nos hacíamos en casa después de cada tormenta, dio origen a VIRX, un proyecto familiar argentino.</p>
               <p>Para saberlo teníamos que viajar hasta el lote o pedirle a alguien que leyera el pluviómetro. Por eso desarrollamos un equipo que mide la lluvia en el campo y nos deja consultar el dato desde casa.</p>
+              <p><strong>Valentino Ottaviano</strong> está a cargo de comercial y marketing. <strong>Bautista Ottaviano</strong> trabaja en producto y tecnología.</p>
             </div>
             <div className="story-goals">
               <div>
@@ -224,6 +247,16 @@ export default function Home() {
         </div>
       </section>
 
+      {experiences.length > 0 && (
+        <section id="experiencias" className="wrap block-space" aria-labelledby="field-heading">
+          <h2 id="field-heading">Experiencias <span>en campo.</span></h2>
+          <ul className="mt-6 space-y-4">{experiences.map(post => (
+            <li key={post.slug}>
+              <Link className="text-virx-cyan underline" href={`/blog/${post.slug}`}>{post.title}</Link>
+            </li>
+          ))}</ul>
+        </section>
+      )}
       <section id="faq" className="wrap block-space questions">
         <h2>Preguntas <span>frecuentes</span></h2>
         <div>
@@ -242,10 +275,11 @@ export default function Home() {
           <h2 id="contact-title">Consultá el <span>precio de VIRX.</span></h2>
           <p>Contanos en qué localidad y provincia está tu lote. Te asesoramos sobre cobertura, precio y disponibilidad.</p>
           <div className="contact-actions">
-            <a className="button primary" href={whatsapp} target="_blank" rel="noopener noreferrer">
+            <a className="button primary" href={whatsapp} target="_blank" rel="noopener noreferrer"
+              data-contact-channel="whatsapp" data-contact-placement="contact">
               <WhatsAppIcon /> Escribinos por WhatsApp
             </a>
-            <a className="button outline" href={`mailto:${email}`}>
+            <a className="button outline" href={`mailto:${email}`} data-contact-channel="email" data-contact-placement="contact">
               <Mail size={20} aria-hidden="true" /> {email}
             </a>
           </div>
