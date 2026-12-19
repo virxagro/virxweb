@@ -16,6 +16,10 @@ La auditoría técnica verifica rastreabilidad y HTML. El estado real de indexac
 
 Lighthouse móvil obtuvo 95 de rendimiento antes y 96 en pruebas. Accesibilidad y SEO dieron 100 en ambas mediciones. El LCP de laboratorio fue 2,1 s en producción y 2,57 s en pruebas, CLS fue 0 en ambas y el tiempo total de bloqueo pasó de 162 a 122 ms. Son mediciones de laboratorio bajo condiciones distintas. El tiempo total de bloqueo no sustituye el INP de usuarios reales.
 
+## Verificación del despliegue
+
+La versión `953b9da` está publicada. Las nueve páginas del sitemap respondieron y la revisión de 17 destinos internos no encontró enlaces rotos. En Chrome se observó una sola descarga de GTM-PC5LBR25 después de aceptar analítica y ninguna antes de aceptar ni después de volver a Solo esenciales. En `dataLayer` aparecieron vistas, contactos, clics en correo y WhatsApp y uso de la calculadora. En esa sesión no se observó ningún envío a Google Analytics. El navegador de trabajo no pudo abrir el panel administrativo de Google. Falta publicar la etiqueta de destino desde la cuenta de VIRX y verificar DebugView.
+
 ## Orden de activación
 
 1. Publicar la web probada con el aviso y el contenedor de Analytics bajo consentimiento.
@@ -47,10 +51,12 @@ Para evitar acceso innecesario a infraestructura, los permisos de Analytics y GT
 1. En un proyecto dedicado de Sanity bajo la cuenta de VIRX, crear el dataset `production`. En `studio`, configurar `SANITY_STUDIO_PROJECT_ID` y `SANITY_STUDIO_DATASET`, ejecutar `npm ci` y compilar. Vía CLI autenticada importar `studio/contenido.ndjson` al dataset vacío y desplegar Studio.
 2. Para enlazar la web, configurar `SANITY_PROJECT_ID` y `SANITY_DATASET` en Vercel. En un dataset privado, agregar `SANITY_READ_TOKEN` como secreto de servidor con permiso de lectura. Primero verificar el proyecto de pruebas y exportar un respaldo.
 3. En **Artículos**, editar los existentes o crear otro, guardar como borrador y revisar la pestaña **Vista previa**. Para cambiar una URL, agregar el slug viejo a **URLs anteriores**. Al publicar, el sitio actualiza índice, artículo y sitemap mediante revalidación. La publicación o despublicación puede tardar hasta un ciclo de revalidación y la siguiente visita.
-4. En un dataset privado, para programar fijar una fecha futura y publicar el documento. El sitio excluye el artículo hasta esa hora. En un dataset público, reservar el documento como borrador hasta publicarlo o usar la programación del proveedor cuando el plan la incluya. Un documento publicado en un dataset público podría consultarse directamente por su API antes de aparecer en la web.
+4. En un dataset privado, configurar `SANITY_STUDIO_PRIVATE_DATASET=true`, fijar una fecha futura y publicar el documento. El sitio excluye el artículo hasta esa hora. En un dataset público, reservar el documento como borrador hasta publicarlo. Studio bloquea la publicación con fecha futura mientras la configuración de dataset privado esté desactivada.
 5. En **SEO · Portada** y **SEO · Blog**, publicar los títulos y metadescripciones. En la portada también se pueden editar los tres alt de imágenes de contenido principales. Los alt de portada e imágenes del cuerpo se editan desde cada artículo.
 6. Los videos del artículo se muestran como enlaces a YouTube. Así la visita al artículo no carga el reproductor. Para sumar una experiencia real en la portada, publicar un artículo con material autorizado y marcar **Mostrar como experiencia en campo**.
 
 El panel puede usar un proyecto separado del producto. Sanity Free ofrece los roles Administrator y Viewer. El rol Editor, los datasets privados y las funciones propias de programación dependen del plan. El sitio no contrata un plan ni crea cargos. Las campañas de Google Ads y Meta Ads quedan pendientes de sus respectivas cuentas. Falta el ID de Meta Pixel y decidir la activación publicitaria.
+
+Studio compiló con una configuración de pruebas y su esquema pasó la validación sin errores. La auditoría final de npm no reportó vulnerabilidades en sus dependencias. La web se probó contra la exportación de los artículos mediante una respuesta editorial simulada. Se comprobó la lectura de títulos y alt, el sitemap y la redirección 308 de un slug anterior. Falta crear o vincular el proyecto Sanity bajo la cuenta de VIRX e importar el contenido allí.
 
 Fuentes de configuración. [Consentimiento de Google](https://developers.google.com/tag-platform/security/guides/consent) · [Vistas de página de GA4](https://developers.google.com/analytics/devguides/collection/ga4/views) · [Planes de Sanity](https://www.sanity.io/pricing)
