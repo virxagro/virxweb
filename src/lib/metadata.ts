@@ -7,7 +7,7 @@ type PageInfo = {
   description: string;
   keywords: string[];
   image?: { url: string; alt: string };
-  article?: { publishedTime: string; author: string };
+  article?: { publishedTime: string; modifiedTime?: string; author: string };
 };
 
 export function pageMetadata({ path, title, description, keywords, image, article }: PageInfo): Metadata {
@@ -26,7 +26,7 @@ export function pageMetadata({ path, title, description, keywords, image, articl
       description,
       images,
       ...(article
-        ? { type: "article", publishedTime: article.publishedTime, authors: [article.author] }
+        ? { type: "article", publishedTime: article.publishedTime, modifiedTime: article.modifiedTime, authors: [article.author] }
         : { type: "website" }),
     },
     twitter: { card: "summary_large_image", title, description, images },

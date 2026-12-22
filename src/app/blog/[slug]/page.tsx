@@ -7,6 +7,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { getPosts, type EditorialPost } from "@/lib/editorial";
 import EditorialContent, { safeImage } from "@/components/EditorialContent";
 import Link from 'next/link';
+import { articleDate, categoryAnchor, readingMinutes } from '@/lib/article-details';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: post.metaTitle,
     description: post.metaDescription,
     keywords: post.keywords,
-    article: { publishedTime: post.publishedAt, author: post.author },
+    article: { publishedTime: post.publishedAt, modifiedTime: post.modifiedAt, author: post.author },
     image: image ? { url: image, alt: post.imageAlt || post.title } : undefined,
   });
 }
@@ -50,6 +51,8 @@ export default async function BlogPost({ params }: Props) {
     .sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category)).slice(0, 3);
   const cta = post.ctaTarget === "whatsapp" ? whatsapp : post.ctaTarget === "contact" ? "/#contacto" : "/#producto";
   const ctaChannel = post.ctaTarget === "whatsapp" ? "whatsapp" : post.ctaTarget === "contact" ? "section" : "product";
+  const articleUrl = siteUrl + "/blog/" + slug;
+  const shareText = encodeURIComponent(post.title + " " + articleUrl);
 
   return (
     <article className="bg-[#080f19] min-h-screen pt-12 md:pt-16 pb-24 text-white">
@@ -76,14 +79,13 @@ export default async function BlogPost({ params }: Props) {
         <Link href="/blog" className="text-virx-cyan font-bold uppercase tracking-widest text-xs mb-8 inline-block hover:text-white transition-colors">
           ← Volver al Blog
         </Link>
-        <div className="mb-6 flex justify-center items-center gap-4 text-white/50 text-sm font-medium">
-          <span className="px-3 py-1 bg-white/5 rounded-full border border-white/10">{post.category}</span>
-          <span>•</span>
-          <time dateTime={post.publishedAt}>
-            {new Date(post.publishedAt.length === 10 ? post.publishedAt + "T12:00:00Z" : post.publishedAt).toLocaleDateString('es-AR', {
-              month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Argentina/Buenos_Aires',
-            })}
-          </time>
+        <div className="mb-6 flex flex-wrap justify-center items-center gap-x-4 gap-y-2 text-white/65 text-sm font-medium">
+          <Link href={`/blog#${categoryAnchor(post.category)}`} className="px-3 py-1 bg-white/5 rounded-full border border-white/10 hover:text-white">{post.category}</Link>
+          <time dateTime={post.publishedAt}>{articleDate(post.publishedAt)}</time>
+          <span>{readingMinutes(post)} min de lectura</span>
+          {post.modifiedAt && articleDate(post.modifiedAt) !== articleDate(post.publishedAt) && (
+            <span>Actualizado el <time dateTime={post.modifiedAt}>{articleDate(post.modifiedAt)}</time></span>
+          )}
         </div>
         <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tighter leading-tight mb-8">
           {post.h1}
@@ -112,7 +114,7 @@ export default async function BlogPost({ params }: Props) {
 
       {/* Contenido (Custom Tailwind Typography) */}
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-lg md:text-xl text-white/80 leading-relaxed space-y-6 [&>h2]:text-3xl md:[&>h2]:text-4xl [&>h2]:font-extrabold [&>h2]:text-white [&>h2]:mt-16 [&>h2]:mb-6 [&>h2]:tracking-tight [&>h3]:text-2xl [&>h3]:font-bold [&>h3]:text-white [&>h3]:mt-10 [&>h3]:mb-4 [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:space-y-2 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:space-y-2 [&>a]:text-virx-cyan [&>a:hover]:underline">
+        <div data-article-body data-article-slug={post.slug} data-article-category={post.category} className="text-lg md:text-xl text-white/80 leading-relaxed space-y-6 [&>h2]:text-3xl md:[&>h2]:text-4xl [&>h2]:font-extrabold [&>h2]:text-white [&>h2]:mt-16 [&>h2]:mb-6 [&>h2]:tracking-tight [&>h3]:text-2xl [&>h3]:font-bold [&>h3]:text-white [&>h3]:mt-10 [&>h3]:mb-4 [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:space-y-2 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:space-y-2 [&>a]:text-virx-cyan [&>a:hover]:underline">
           {post.body ? <EditorialContent body={post.body} /> : post.content}
         </div>
         {post.body && <div className="my-12">
@@ -120,6 +122,10 @@ export default async function BlogPost({ params }: Props) {
             {post.ctaLabel || "Conocé VIRX"}
           </Link>
         </div>}
+        <nav aria-label="Compartir este artículo" className="mt-10 flex flex-wrap gap-x-5 gap-y-3 text-sm">
+          <a href={`https://wa.me/?text=${shareText}`} className="underline">Compartir por WhatsApp</a>
+          <a href={`mailto:?subject=${encodeURIComponent(post.title)}&body=${encodeURIComponent(articleUrl)}`} className="underline">Compartir por correo</a>
+        </nav>
         {related.length > 0 && <section className="mt-14 border-t border-white/15 pt-8">
           <h2 className="mb-4 text-2xl font-bold">Artículos relacionados</h2>
           <ul className="space-y-3">{related.map(item => (

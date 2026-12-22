@@ -5,7 +5,9 @@ import Marketing from "./Marketing";
 
 export default function Footer() {
   const containerId = process.env.NEXT_PUBLIC_GTM_ID?.trim();
-  const marketingEnabled = containerId && /^GTM-[A-Z0-9]+$/.test(containerId) && process.env.VERCEL_ENV !== "preview";
+  const metaId = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
+  const gtm = containerId && /^GTM-[A-Z0-9]+$/.test(containerId) ? containerId : undefined;
+  const pixel = metaId && /^\d+$/.test(metaId) ? metaId : undefined;
   return (
     <footer className="site-footer">
       <div className="wrap">
@@ -28,7 +30,7 @@ export default function Footer() {
           </div>
         </div>
         <small>© {new Date().getFullYear()} VIRX. Todos los derechos reservados.</small>
-        {marketingEnabled && <Marketing id={containerId} />}
+        {process.env.VERCEL_ENV !== "preview" && (gtm || pixel) && <Marketing id={gtm} pixelId={pixel} />}
       </div>
     </footer>
   );

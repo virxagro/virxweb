@@ -20,6 +20,9 @@ export default function ArticlePreview({document}) {
   return (
     <Card padding={5} style={{minHeight: '100%', overflow: 'auto'}}>
       <Stack space={5}>
+        {document.published?.slug?.current && <Text size={1}>
+          <a href={`https://www.virx.com.ar/blog/${encodeURIComponent(document.published.slug.current)}`} target="_blank" rel="noreferrer">Abrir artículo publicado ↗</a>
+        </Text>}
         <Text size={1} muted>{article.category || 'Artículo'} · {article.author || 'Equipo VIRX'}</Text>
         <Heading as="h1" size={4}>{article.heading || article.title || 'Artículo sin título'}</Heading>
         {cover && <img style={{maxWidth: '100%'}} src={cover} alt={article.coverAlt || ''} />}

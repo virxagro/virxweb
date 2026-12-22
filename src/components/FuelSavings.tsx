@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 
 const example = { distance: "40", trips: "2", consumption: "10", price: "1500" };
@@ -23,6 +23,7 @@ function readValue(raw: string) {
 
 export default function FuelSavings() {
   const [values, setValues] = useState(example);
+  const edited = useRef(false);
   const invalid = fields.filter(({ id }) => {
     const n = readValue(values[id]);
     return !Number.isFinite(n) || (id === "trips" ? !Number.isInteger(n) : n <= 0);
@@ -36,7 +37,7 @@ export default function FuelSavings() {
     <div className="calculator" role="group" aria-labelledby="fuel-heading">
       <div className="calc-heading">
         <h3 id="fuel-heading">Calculá tu ahorro</h3>
-        <button type="button" onClick={() => setValues(example)}>
+        <button type="button" onClick={() => { edited.current = false; setValues(example); }}>
           <RotateCcw size={15} aria-hidden="true" /> Restablecer
         </button>
       </div>
@@ -53,7 +54,13 @@ export default function FuelSavings() {
                 maxLength={10}
                 value={values[id]}
                 aria-invalid={invalid.some(field => field.id === id)}
+                onBlur={() => {
+                  if (!edited.current || invalid.length) return;
+                  edited.current = false;
+                  document.dispatchEvent(new Event("virx:calculator-complete"));
+                }}
                 onChange={event => {
+                  edited.current = true;
                   setValues({ ...values, [id]: event.target.value });
                   if (event.target.value !== values[id] && Number.isFinite(readValue(event.target.value))) {
                     document.dispatchEvent(new Event("virx:calculator-use"));

@@ -48,7 +48,7 @@ export async function getPosts(): Promise<EditorialPost[]> {
   ] | order(publishedAt desc) {
     "slug": slug.current, title, "h1": coalesce(heading, title),
     "metaTitle": coalesce(seoTitle, title + " | VIRX"),
-    "metaDescription": seoDescription, author, category, publishedAt, "modifiedAt": _updatedAt,
+    "metaDescription": seoDescription, author, "category": coalesce(categoryRef->title, category, "Blog"), publishedAt, "modifiedAt": _updatedAt,
     "keywords": coalesce(keywords, []), "imageUrl": coalesce(cover.asset->url, localCover),
     "imageAlt": coverAlt, previousSlugs, ctaLabel, ctaTarget, fieldExperience,
     body[]{..., _type == "image" => {"url": asset->url}}

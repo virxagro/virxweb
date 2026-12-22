@@ -35,18 +35,25 @@ const article = defineType({
       of: [defineArrayMember({type: 'string', validation: (rule) => rule.regex(slugPattern)})],
       validation: (rule) => rule.unique(),
     }),
-    defineField({name: 'category', title: 'Categoría', type: 'string', group: 'article', validation: (rule) => rule.required()}),
+    defineField({name: 'categoryRef', title: 'Categoría', type: 'reference', to: [{type: 'articleCategory'}], group: 'article',
+      validation: (rule) => rule.custom((value, context) => value?._ref || context.document?.category ? true : 'Elegí o creá una categoría.')}),
+    defineField({name: 'category', title: 'Categoría anterior', type: 'string', group: 'article', readOnly: true, hidden: ({value}) => !value}),
     defineField({name: 'fieldExperience', title: 'Mostrar como experiencia en campo', type: 'boolean', group: 'article',
       description: 'Marcá esta opción solo para experiencias reales con material cuyo uso esté autorizado.'}),
     defineField({name: 'author', title: 'Autor', type: 'string', group: 'article', initialValue: 'Equipo VIRX', validation: (rule) => rule.required()}),
     defineField({
       name: 'publishedAt', title: 'Fecha y hora de publicación', type: 'datetime', group: 'publication',
-      description: 'Para programar, elegí una fecha futura y publicá el documento. La web lo incorporará a partir de esa fecha.',
+      description: 'Fecha que se muestra al lector. Al publicar automáticamente se usa la fecha programada.',
       initialValue: () => new Date().toISOString(),
       validation: (rule) => rule.required().custom((value) => value && Date.parse(value) > Date.now()
-        && process.env.SANITY_STUDIO_PRIVATE_DATASET !== 'true'
-        ? 'Para publicar con fecha futura, el proyecto debe usar un dataset privado. Podés mantener el artículo como borrador.'
-        : true),
+        ? 'Para una fecha futura, usá la programación de borradores.' : true),
+    }),
+    defineField({
+      name: 'publishScheduledAt', title: 'Programar borrador', type: 'datetime', group: 'publication',
+      hidden: process.env.SANITY_STUDIO_SCHEDULE_ENABLED !== 'true',
+      description: 'Elegí fecha y hora y dejá el artículo como borrador. Se publica la última versión guardada al ejecutarse el calendario. Para cancelar, borrá esta fecha.',
+      validation: (rule) => rule.custom((value) => value
+        ? 'La fecha está programada. Para publicar manualmente, primero borrá la programación.' : true),
     }),
     defineField({name: 'seoTitle', title: 'Título SEO', type: 'string', group: 'seo', validation: (rule) => rule.max(70).warning('El título puede acortarse en Google.')}),
     defineField({name: 'seoDescription', title: 'Metadescripción', type: 'text', rows: 3, group: 'seo', validation: (rule) => rule.required().max(170)}),
@@ -107,4 +114,9 @@ const pageSeo = defineType({
   ],
 });
 
-export const schemaTypes = [article, pageSeo];
+const articleCategory = defineType({
+  name: 'articleCategory', title: 'Categoría', type: 'document',
+  fields: [defineField({name: 'title', title: 'Nombre', type: 'string', validation: (rule) => rule.required().min(2).max(65)})],
+});
+
+export const schemaTypes = [article, articleCategory, pageSeo];

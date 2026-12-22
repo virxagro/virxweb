@@ -4,12 +4,15 @@ import type { LucideIcon } from "lucide-react";
 interface BlogCardProps {
   title: string;
   date: string;
+  dateTime: string;
+  minutes: number;
+  heading: "h2" | "h3";
   category: string;
   slug: string;
   Icon: LucideIcon;
 }
 
-export default function BlogCard({ title, date, category, slug, Icon }: BlogCardProps) {
+export default function BlogCard({ title, date, dateTime, minutes, heading: Heading, category, slug, Icon }: BlogCardProps) {
   return (
     <Link href={`/blog/${slug}`} className="block h-full rounded-3xl">
       <div className="group h-full flex flex-col bg-gray-900 border border-gray-800 rounded-3xl overflow-hidden hover:border-cyan-500/50 motion-safe:transition motion-safe:hover:-translate-y-2 duration-300 shadow-lg">
@@ -31,13 +34,13 @@ export default function BlogCard({ title, date, category, slug, Icon }: BlogCard
             <span className="text-xs font-bold tracking-widest text-cyan-400 uppercase mb-4 block">
               {category}
             </span>
-            <h2 className="text-2xl font-extrabold text-white leading-tight mb-4 group-hover:text-cyan-400 transition-colors">
+            <Heading className="text-2xl font-extrabold text-white leading-tight mb-4 group-hover:text-cyan-400 transition-colors">
               {title}
-            </h2>
+            </Heading>
           </div>
-          <div className="mt-8 flex items-center justify-between border-t border-gray-800 pt-4">
+          <div className="mt-8 flex flex-wrap gap-3 items-center justify-between border-t border-gray-800 pt-4">
             <span className="text-sm font-medium text-gray-400">
-              {date}
+              <time dateTime={dateTime}>{date}</time> · {minutes} min
             </span>
             <span className="text-sm font-bold text-gray-400 group-hover:text-cyan-400 transition-colors flex items-center gap-1">
               Leer más
