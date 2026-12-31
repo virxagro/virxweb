@@ -89,7 +89,6 @@ const questions = [
   ["¿Qué significa un registro de 10 mm?", <>Equivale a 10 litros de agua por metro cuadrado. En el blog te mostramos <Link href="/blog/cuanto-es-1-mm-de-lluvia">cómo interpretar los milímetros de lluvia</Link> con otros ejemplos.</>],
   ["¿Necesito Wi-Fi o electricidad en el campo?", "VIRX se alimenta con un panel solar y una batería. Para enviar los registros necesita cobertura de red celular en el punto de instalación."],
   ["¿Cada cuánto se actualizan los datos?", "La actualización depende del intervalo de reporte del equipo y de la cobertura celular. En la app podés ver la hora del último reporte recibido."],
-  ["¿Qué precisión tiene el pluviómetro?", "La precisión sigue en validación a campo. La calibración, la nivelación y las condiciones de captación influyen en la medición."],
   ["¿Qué cambia respecto de un pluviómetro manual?", <>Con uno manual tenés que leer la escala, vaciar el recipiente y anotar el dato. VIRX registra la lluvia y la plataforma guarda los reportes recibidos. <Link href="/blog/pluviometro-manual-vs-inteligente">Compará los dos tipos de pluviómetro.</Link></>],
   ["¿Cuántos viajes al campo puedo evitar?", <>Si viajás dos veces por mes solo para leer el pluviómetro, podrías evitar 24 viajes al año. <a href="#ahorro">Calculá cuánto gastarías en gasoil</a> según tu recorrido y el consumo de tu vehículo.</>],
   ["¿Qué pasa después del primer año?", "El equipo es tuyo. La renovación cubre el servicio de datos y el acceso a la plataforma. Consultanos por el valor vigente."],
